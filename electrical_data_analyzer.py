@@ -24,7 +24,6 @@ class Power:
             (self.dataframe["Temperature_C"]>= 0)
         ]
         
-        
     def calculate_stats(self):
         """ Finds the avergaes,max value and min value of numeric column and puts the values into the
         stat_value attribute which is a 2D dictionary."""
@@ -33,10 +32,20 @@ class Power:
         self.dataframe.min(numeric_only = True)
         
     def find_outliers(self):
+        """Creates a data frame of anomolies/outlier values by removing rows where the event is normal. Additionally,
+        uneeded collumns are dropped. """
+        
+        Outliers = self.dataframe[self.dataframe["Event"] != "Normal"]
+        Outliers = Outliers.reset_index(drop = True)
+        Outliers = Outliers.drop(columns = ["Voltage_V", "Current_A", "Power_W", "Frequency_Hz",
+                 "Energy_kWh", "Temperature_C"])
+        
+        self.anomolie_values = Outliers
+
+    def create_graphs(self):
 
         pass
-    def create_graphs(self):
-        pass
+
     def summary_file(self):
         pass
     
@@ -45,6 +54,7 @@ K.load_data()
 K.clean_data()
 K.calculate_stats()
 K.find_outliers()
+K.create_graphs()
 K.summary_file()
 
     
