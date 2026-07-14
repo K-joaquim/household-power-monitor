@@ -1,4 +1,6 @@
 import pandas as pd
+import matplotlib.pyplot as plt
+
 
 class Power:
     def __init__(self):
@@ -27,9 +29,9 @@ class Power:
     def calculate_stats(self):
         """ Finds the avergaes,max value and min value of numeric column and puts the values into the
         stat_value attribute which is a 2D dictionary."""
-        self.stat_values["averages", "max", "min"] = self.dataframe.mean(numeric_only= True), 
-        self.dataframe.max(numeric_only = True),
-        self.dataframe.min(numeric_only = True)
+        self.stat_values["averages"] = self.dataframe.mean(numeric_only= True)
+        self.stat_values["max"] = self.dataframe.max(numeric_only = True),
+        self.stat_values["min"] = self.dataframe.min(numeric_only = True)
         
     def find_outliers(self):
         """Creates a data frame of anomolies/outlier values by removing rows where the event is normal. Additionally,
@@ -43,12 +45,44 @@ class Power:
         self.anomolie_values = Outliers
 
     def create_graphs(self):
+        """creates subplots for the power, voltage and current graphs"""
+        sampeled_data =  self.dataframe[self.dataframe.index % 150 == 0]
+        x = sampeled_data.Timestamp
+        volt = sampeled_data.Voltage_V
+        power = sampeled_data.Power_W
+        current = sampeled_data.Current_A
+        
+        figure,axes = plt.subplots(3,1)
+        # voltage vs time subplot 
+        axes[0].plot(x,volt)
+        axes[0].tick_params(axis = "x", labelsize = 5)
+        axes[0].set_xticks(x[::3])
+        axes[0].set_title("Voltage vs Time", fontsize = 7)
 
-        pass
+        # Power vs time sublpot
+        axes[1].plot(x,power)
+        axes[1].tick_params(axis = "x", labelsize = 5)
+        axes[1].set_xticks(x[::3])
+        axes[1].set_title("Power vs Time", fontsize = 7)
+
+        # current vs time subplot
+        axes[2].plot(x,current)
+        axes[2].tick_params(axis = "x", labelsize = 5)
+        axes[2].set_xticks(x[::3])
+        axes[2].set_title("Current vs Time", fontsize = 7)
+
+        plt.show()
+        plt.tight_layout()
+        plt.close(figure)
+
+
 
     def summary_file(self):
-        pass
-    
+        with open("summary.txt", "w") as file:
+            file.write(self.anomolie_values.to_string())
+            file.write("\n\n")
+            file.write(str(self.stat_values))
+
 K = Power()
 K.load_data()
 K.clean_data()
